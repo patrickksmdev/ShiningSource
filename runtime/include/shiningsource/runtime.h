@@ -248,6 +248,11 @@ uint16_t ss_qol_scripted(unsigned long mask);
 int ss_qol_bar_back(int bar);
 void ss_qol_set_bars(int on);
 int ss_qol_bars(void);
+void ss_qol_set_cards(int on);
+int ss_qol_cards(void);
+void ss_qol_cards_load(uint8_t *cards, uint32_t size);
+void ss_qol_cards_save(const uint8_t *cards, uint32_t size);
+const char *ss_flash_get_path(void);
 
 /* Handle window events without showing a frame (used while a frame waits for the network). */
 void ss_plat_pump(void);

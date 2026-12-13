@@ -25,6 +25,7 @@ static void qol_keys(int *out)
 static void qol_environment()
 {
     SetEnvironmentVariableA("SS_QOL_BARS", setting("qol_bars", "0") == "1" ? "1" : nullptr);
+    SetEnvironmentVariableA("SS_QOL_CARDS", setting("qol_cards", "0") == "1" ? "1" : nullptr);
     SetEnvironmentVariableA("SS_KEYS_QOL", setting("keys_qol").empty() ? nullptr : setting("keys_qol").c_str());
 }
 
@@ -88,4 +89,12 @@ static void qol_page(const ImVec4 &gold, const ImVec4 &dim)
         save_settings();
         qol_capture = -1;
     }
+    ImGui::Spacing();
+    bool cards = setting("qol_cards", "0") == "1";
+    if (ImGui::Checkbox(text("Global monster cards", "Cartas de monstruos globales"), &cards)) {
+        settings["qol_cards"] = cards ? "1" : "0";
+        save_settings();
+    }
+    ImGui::TextWrapped("%s", text("Shares monster card collection progress (145 cards) across all character slots.",
+                                  "Comparte el progreso de la colecci\xC3\xB3n de cartas de monstruos (145 cartas) entre todos los personajes."));
 }
