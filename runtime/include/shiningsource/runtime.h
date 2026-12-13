@@ -248,6 +248,10 @@ uint16_t ss_qol_scripted(unsigned long mask);
 int ss_qol_bar_back(int bar);
 void ss_qol_set_bars(int on);
 int ss_qol_bars(void);
+void ss_qol_set_level_cap(int on);
+int ss_qol_level_cap(void);
+uint32_t ss_qol_level_cap_max_n(void);
+uint32_t ss_qol_exp_threshold(uint32_t level_n, const uint32_t *orig_table);
 
 /* Handle window events without showing a frame (used while a frame waits for the network). */
 void ss_plat_pump(void);

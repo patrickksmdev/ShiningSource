@@ -25,6 +25,7 @@ static void qol_keys(int *out)
 static void qol_environment()
 {
     SetEnvironmentVariableA("SS_QOL_BARS", setting("qol_bars", "0") == "1" ? "1" : nullptr);
+    SetEnvironmentVariableA("SS_QOL_LEVEL_CAP", setting("qol_level_cap", "0") == "1" ? "1" : nullptr);
     SetEnvironmentVariableA("SS_KEYS_QOL", setting("keys_qol").empty() ? nullptr : setting("keys_qol").c_str());
 }
 
@@ -88,4 +89,12 @@ static void qol_page(const ImVec4 &gold, const ImVec4 &dim)
         save_settings();
         qol_capture = -1;
     }
+    ImGui::Spacing();
+    bool level_cap = setting("qol_level_cap", "0") == "1";
+    if (ImGui::Checkbox(text("Level cap 300", "Nivel m\xC3\xA1ximo 300"), &level_cap)) {
+        settings["qol_level_cap"] = level_cap ? "1" : "0";
+        save_settings();
+    }
+    ImGui::TextWrapped("%s", text("Raises the maximum level from 200 to 300 using the original EXP curve (+1 SP per level up to Lv 225, +4 stat points per level up to Lv 300).",
+                                  "Sube el nivel m\xC3\xA1ximo de 200 a 300 con la curva de EXP original (+1 PH hasta Nv 225, +4 puntos de estado hasta Nv 300)."));
 }

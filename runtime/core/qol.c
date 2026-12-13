@@ -61,3 +61,42 @@ int ss_qol_bar_back(int bar)
 {
     return back[bar & 1];
 }
+
+/* Level cap 300 (natural EXP continuation above Lv 200; +1 SP up to Lv 225, +4 stat points up to Lv 300),
+ * off unless SS_QOL_LEVEL_CAP=1 or enabled in Options. */
+static int level_cap_enabled = -1;
+
+void ss_qol_set_level_cap(int on)
+{
+    level_cap_enabled = on ? 1 : 0;
+}
+
+int ss_qol_level_cap(void)
+{
+    if (level_cap_enabled < 0) {
+        const char *text = getenv("SS_QOL_LEVEL_CAP");
+        level_cap_enabled = (text && text[0] == '1') ? 1 : 0;
+    }
+    return level_cap_enabled;
+}
+
+uint32_t ss_qol_level_cap_max_n(void)
+{
+    return ss_qol_level_cap() ? 298u : 198u;
+}
+
+uint32_t ss_qol_exp_threshold(uint32_t level_n, const uint32_t *orig_table)
+{
+    uint32_t total, step, delta, i;
+    if (level_n <= 198u)
+        return orig_table[level_n];
+    total = orig_table[198];
+    step = orig_table[198] - orig_table[197];
+    delta = step - (orig_table[197] - orig_table[196]);
+    for (i = 199u; i <= level_n; i++) {
+        delta += 16u;
+        step += delta;
+        total += step;
+    }
+    return total;
+}
