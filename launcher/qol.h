@@ -29,6 +29,7 @@ static void qol_environment()
     SetEnvironmentVariableA("SS_QOL_STASH", setting("qol_stash", "0") == "1" ? "1" : nullptr);
     SetEnvironmentVariableA("SS_SHADER", setting("shader").empty() ? nullptr : setting("shader").c_str());
     SetEnvironmentVariableA("SS_GBA_COLOR", setting("gba_color", "0") == "1" ? "1" : nullptr);
+    SetEnvironmentVariableA("SS_QOL_FAST_DIALOGS", setting("qol_fast_dialogs", "0") == "1" ? "1" : nullptr);
     SetEnvironmentVariableA("SS_KEYS_QOL", setting("keys_qol").empty() ? nullptr : setting("keys_qol").c_str());
 }
 
@@ -127,4 +128,11 @@ static void qol_page(const ImVec4 &gold, const ImVec4 &dim)
         settings["gba_color"] = gba_color ? "1" : "0";
         save_settings();
     }
+    bool fast_dialogs = setting("qol_fast_dialogs", "0") == "1";
+    if (ImGui::Checkbox(text("Fast dialogs", "Di\xC3\xA1logos r\xC3\xA1pidos"), &fast_dialogs)) {
+        settings["qol_fast_dialogs"] = fast_dialogs ? "1" : "0";
+        save_settings();
+    }
+    ImGui::TextWrapped("%s", text("Renders dialog text instantly and lets you hold B or Start to advance and close normal dialogs (pausing on Yes/No choices).",
+                                  "Muestra el texto al instante y permite mantener B o Start para avanzar y cerrar di\xC3\xA1logos normales (se detiene en elecciones S\xC3\xAD/No)."));
 }

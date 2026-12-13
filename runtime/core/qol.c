@@ -269,3 +269,21 @@ void ss_qol_stash_tabs_before_flash_save(uint16_t *flash_tabs)
         has_personal_tabs = 1;
     }
 }
+
+/* Fast dialogs (instant text and holding B/Start advances/closes normal dialog boxes),
+ * off unless SS_QOL_FAST_DIALOGS=1 or enabled in Options. */
+static int fast_dialogs_enabled = -1;
+
+void ss_qol_set_fast_dialogs(int on)
+{
+    fast_dialogs_enabled = on ? 1 : 0;
+}
+
+int ss_qol_fast_dialogs(void)
+{
+    if (fast_dialogs_enabled < 0) {
+        const char *text = getenv("SS_QOL_FAST_DIALOGS");
+        fast_dialogs_enabled = (text && text[0] == '1') ? 1 : 0;
+    }
+    return fast_dialogs_enabled;
+}

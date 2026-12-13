@@ -65,14 +65,14 @@ static int display_paced;
  * launcher's settings file in the working folder ("key=value" lines). At start the variable decides when it is
  * set, else the file, else the default; the menu writes what it changes back to the file (see "options menu"). */
 enum { SET_MODE, SET_BORDER, SET_STYLE, SET_SIDES, SET_WINDOW_MODE, SET_VSYNC, SET_VOLUME, SET_SMOOTH, SET_SKIP,
-       SET_BARS, SET_TOWN_SPAWN, SET_STASH, SET_SHADER, SET_GBA_COLOR, SET_HUD, SET_REMOTE_SFX, SET_LEGACY_FULLSCREEN, SET_PAD_PROFILE, SET_PAD, SET_PAD_GAMECUBE, SET_WIDE_PRO, SET_COUNT };
+       SET_BARS, SET_TOWN_SPAWN, SET_STASH, SET_SHADER, SET_GBA_COLOR, SET_FAST_DIALOGS, SET_HUD, SET_REMOTE_SFX, SET_LEGACY_FULLSCREEN, SET_PAD_PROFILE, SET_PAD, SET_PAD_GAMECUBE, SET_WIDE_PRO, SET_COUNT };
 static const char *const setting_keys[SET_COUNT] = { "mode", "border", "border_style", "sides", "window_mode", "vsync", "volume", "smooth", "skip", "qol_bars",
-                                                     "qol_town_spawn", "qol_stash", "shader", "gba_color", "hud_scale", "remote_sfx", "fullscreen", "pad_profile", "pad", "pad_gamecube", "wide_pro" };
+                                                     "qol_town_spawn", "qol_stash", "shader", "gba_color", "qol_fast_dialogs", "hud_scale", "remote_sfx", "fullscreen", "pad_profile", "pad", "pad_gamecube", "wide_pro" };
 static const char *const setting_variables[SET_COUNT] = { "SS_MODE", "SS_BORDER", "SS_BORDER_STYLE", "SS_SIDES", "SS_WINDOW_MODE", "SS_VSYNC",
-                                                          "SS_VOLUME", "SS_SMOOTH", "SS_SKIP", "SS_QOL_BARS", "SS_QOL_TOWN_SPAWN", "SS_QOL_STASH", "SS_SHADER", "SS_GBA_COLOR", "SS_HUD_SCALE", "SS_REMOTE_SFX", "SS_FULLSCREEN",
+                                                          "SS_VOLUME", "SS_SMOOTH", "SS_SKIP", "SS_QOL_BARS", "SS_QOL_TOWN_SPAWN", "SS_QOL_STASH", "SS_SHADER", "SS_GBA_COLOR", "SS_QOL_FAST_DIALOGS", "SS_HUD_SCALE", "SS_REMOTE_SFX", "SS_FULLSCREEN",
                                                           "SS_PAD_PROFILE", "SS_PAD", "SS_PAD_GAMECUBE", "SS_WIDE_PRO" };
 static char setting_file[SET_COUNT][64];        /* includes the ten comma-separated controller bindings */
-static int option_vsync = 1, option_volume = 100, option_smooth = 1, option_skip = 1, option_qol_town_spawn, option_qol_stash, option_shader, option_gba_color, vsync_refused;
+static int option_vsync = 1, option_volume = 100, option_smooth = 1, option_skip = 1, option_qol_town_spawn, option_qol_stash, option_shader, option_gba_color, option_qol_fast_dialogs, vsync_refused;
 static enum ss_window_mode option_window_mode = SS_WINDOW_WINDOWED;
 #ifndef __ANDROID__
 static enum ss_window_mode last_fullscreen_mode = SS_WINDOW_BORDERLESS;
@@ -562,6 +562,9 @@ int ss_plat_video_init(const char *title)
         text = setting_text(SET_STASH);
         option_qol_stash = text && text[0] == '1';
         ss_qol_set_stash(option_qol_stash);
+        text = setting_text(SET_FAST_DIALOGS);
+        option_qol_fast_dialogs = text && text[0] == '1';
+        ss_qol_set_fast_dialogs(option_qol_fast_dialogs);
         text = setting_text(SET_REMOTE_SFX);
         option_remote_sfx = !(text && text[0] == '0');
         ss_remote_sfx_set_enabled(option_remote_sfx);
@@ -1752,7 +1755,7 @@ static uint16_t touch_buttons(int width, int height)
  * reset (the textures are made again, as when the graphics device was reset). With it set, what the menu does is
  * written to stderr. */
 enum { ITEM_RESUME, ITEM_MODE, ITEM_BORDER, ITEM_STYLE, ITEM_SIDES, ITEM_WINDOW_MODE, ITEM_VSYNC, ITEM_VOLUME, ITEM_SMOOTH, ITEM_SKIP,
-       ITEM_BARS, ITEM_TOWN_SPAWN, ITEM_STASH, ITEM_SHADER, ITEM_GBA_COLOR, ITEM_HUD, ITEM_REMOTE_SFX, ITEM_WIDE_PRO, ITEM_LANGUAGE, ITEM_QUIT, ITEM_KINDS };
+       ITEM_BARS, ITEM_TOWN_SPAWN, ITEM_STASH, ITEM_SHADER, ITEM_GBA_COLOR, ITEM_FAST_DIALOGS, ITEM_HUD, ITEM_REMOTE_SFX, ITEM_WIDE_PRO, ITEM_LANGUAGE, ITEM_QUIT, ITEM_KINDS };
 enum { INFO_LINES = 8, INFO_BYTES = 96 };
 static int menu_row, menu_quit_armed, menu_online;
 static enum ss_game_language menu_language = SS_LANG_UNCHOSEN;
@@ -1795,6 +1798,7 @@ static int menu_items(int *items)
     items[n++] = ITEM_STASH;            /* experimental: shared town storage across characters */
     items[n++] = ITEM_SHADER;           /* post-processing filter presets */
     items[n++] = ITEM_GBA_COLOR;        /* authentic GBA color correction */
+    items[n++] = ITEM_FAST_DIALOGS;     /* experimental: instant dialog text and hold B/Start to advance */
     if (!classic)
         items[n++] = ITEM_WIDE_PRO;
     items[n++] = ITEM_LANGUAGE;
@@ -1820,6 +1824,7 @@ static const char *item_label(int item)
         { "Shared storage", "Coffre partagé", "Geteiltes Lager", "Deposito condiviso", "Almacén compartido" },
         { "Shader", "Shader", "Shader", "Shader", "Shader" },
         { "GBA colors", "Couleurs GBA", "GBA-Farben", "Colori GBA", "Colores GBA" },
+        { "Fast dialogs", "Dialogues rapides", "Schnelle Dialoge", "Dialoghi veloci", "Diálogos rápidos" },
         { "Experimental: larger status", "Expérimental : état agrandi", "Experimentell: größere Anzeige", "Sperimentale: stato ingrandito", "Experimental: indicadores grandes" },
         { "Restored Multiplayer Audio", "Audio multijoueur restauré", "Mehrspieler-Audio wiederhergestellt", "Audio multigiocatore ripristinato", "Audio Multijugador Restaurado" },
         { "Wide Pro", "Wide Pro", "Wide Pro", "Wide Pro", "Wide Pro" },
@@ -1876,6 +1881,7 @@ static const char *item_value(int item, char *buffer, size_t capacity)
         return option_shader == SHADER_OFF ? off : shader_names[option_shader];
     }
     case ITEM_GBA_COLOR: return option_gba_color ? on : off;
+    case ITEM_FAST_DIALOGS: return option_qol_fast_dialogs ? on : off;
     case ITEM_HUD: return option_hud ? on : off;
     case ITEM_REMOTE_SFX: return option_remote_sfx ? on : off;
     case ITEM_WIDE_PRO: return option_wide_pro ? on : off;
@@ -1892,7 +1898,7 @@ static void setting_value(int which, char *out, size_t capacity)
 {
     int number = which == SET_BORDER ? border : which == SET_STYLE ? border_style : which == SET_SIDES ? sides_field
                  : which == SET_VSYNC ? option_vsync : which == SET_VOLUME ? option_volume
-                 : which == SET_SMOOTH ? option_smooth : which == SET_BARS ? ss_qol_bars() : which == SET_TOWN_SPAWN ? option_qol_town_spawn : which == SET_STASH ? option_qol_stash : which == SET_SHADER ? option_shader : which == SET_GBA_COLOR ? option_gba_color : which == SET_HUD ? option_hud
+                 : which == SET_SMOOTH ? option_smooth : which == SET_BARS ? ss_qol_bars() : which == SET_TOWN_SPAWN ? option_qol_town_spawn : which == SET_STASH ? option_qol_stash : which == SET_SHADER ? option_shader : which == SET_GBA_COLOR ? option_gba_color : which == SET_FAST_DIALOGS ? option_qol_fast_dialogs : which == SET_HUD ? option_hud
                  : which == SET_REMOTE_SFX ? option_remote_sfx : which == SET_WIDE_PRO ? option_wide_pro : option_skip;
     if (which == SET_MODE)
         SDL_snprintf(out, capacity, "%s", classic ? "classic" : "enhanced");
@@ -2078,6 +2084,11 @@ static void item_change(int item, int step)
     case ITEM_GBA_COLOR:
         option_gba_color = !option_gba_color;
         which = SET_GBA_COLOR;
+        break;
+    case ITEM_FAST_DIALOGS:
+        option_qol_fast_dialogs = !option_qol_fast_dialogs;
+        ss_qol_set_fast_dialogs(option_qol_fast_dialogs);
+        which = SET_FAST_DIALOGS;
         break;
     case ITEM_HUD:
         option_hud = !option_hud;       /* show_picture tells the core, with the next picture */
