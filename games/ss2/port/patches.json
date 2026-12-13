@@ -942,5 +942,12 @@
    "find": "    setupAD534(actorsAD534[idx], imageAD534);",
    "replace": "    setupAD534(actorsAD534[idx], imageAD534, idx + 1);"
   }
+ ],
+ "code_0801E244.c": [
+  {
+   "why": "Original game bug fix: Brawler (class 5) skill 2 (Evade) was never read anywhere in the game; grant skill(2) * 4% dodge chance (up to 32% at Lv 7) on incoming enemy hits.",
+   "find": "    if(roll20680((s16 *)(e+0x206),(s16 *)(p+0x3A))) {",
+   "replace": "    if(roll20680((s16 *)(e+0x206),(s16 *)(p+0x3A)) && !(sub_0801DE60()==5 && (u32)(sub_080008C8()%100)<(u32)(sub_0801E0AC((s32)(inv20680+0x30),2)*4))) {"
+  }
  ]
 }
