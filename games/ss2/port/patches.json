@@ -566,6 +566,11 @@
    "why": "Original game bug fix: in the split-money bag placement overflow branch, allow matching indices across containers and write remainder back to heldFrom instead of bag (0).",
    "find": "                if (gMgr82->heldIdx != gMgr82->cursor) {\n                    cur = v0 - 100000; /* excess over the 100000 cap; shares the function-level cur (ROM r5) */\n                    {\n                    switch (from) {\n                    case 0:\n                        gMgr82->held.count = gInv82->items[gMgr82->heldIdx].count - gMgr82->held.count + cur;\n                        break;\n                    case 13:\n                        gMgr82->held.count = gMgr82->stock[gMgr82->heldIdx].count - gMgr82->held.count + cur;\n                        break;\n                    } }\n                    gInv82->items[gMgr82->cursor].count = 100000;\n                    sub_0807BEA0(0, gMgr82->heldIdx, (void *)&gMgr82->held);\n                }",
    "replace": "                if ((ss_qol_stash() && from != 0) || gMgr82->heldIdx != gMgr82->cursor) {\n                    cur = v0 - 100000;\n                    switch (from) {\n                    case 0:\n                        gMgr82->held.count = gInv82->items[gMgr82->heldIdx].count - gMgr82->held.count + cur;\n                        break;\n                    case 13:\n                        gMgr82->held.count = gMgr82->stock[gMgr82->heldIdx].count - gMgr82->held.count + cur;\n                        break;\n                    }\n                    gInv82->items[gMgr82->cursor].count = 100000;\n                    sub_0807BEA0(ss_qol_stash() ? gMgr82->heldFrom : 0, gMgr82->heldIdx, (void *)&gMgr82->held);\n                }"
+  },
+  {
+   "why": "Quality of life: display remaining EXP needed for the next level on row 2 of the Status screen right below current EXP.",
+   "find": "            sub_08065504(0x1C, 1, *(s32 *)((u8 *)dataA5D4 + 0x1C), 0, 10);",
+   "replace": "            sub_08065504(0x1C, 1, *(s32 *)((u8 *)dataA5D4 + 0x1C), 0, 10);\n            {\n                extern s32 sub_0801E4B0(void);\n                s32 next_xp = sub_0801E4B0();\n                if (next_xp < 0)\n                    next_xp = 0;\n                sub_08065504(0x1C, 2, next_xp, 2, 10);\n            }"
   }
  ],
  "code_080443EC.c": [
