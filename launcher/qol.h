@@ -27,6 +27,7 @@ static void qol_environment()
     SetEnvironmentVariableA("SS_QOL_BARS", setting("qol_bars", "0") == "1" ? "1" : nullptr);
     SetEnvironmentVariableA("SS_QOL_TOWN_SPAWN", setting("qol_town_spawn", "0") == "1" ? "1" : nullptr);
     SetEnvironmentVariableA("SS_QOL_STASH", setting("qol_stash", "0") == "1" ? "1" : nullptr);
+    SetEnvironmentVariableA("SS_QOL_QUICK_SWAP", setting("qol_quick_swap", "0") == "1" ? "1" : nullptr);
     SetEnvironmentVariableA("SS_SHADER", setting("shader").empty() ? nullptr : setting("shader").c_str());
     SetEnvironmentVariableA("SS_GBA_COLOR", setting("gba_color", "0") == "1" ? "1" : nullptr);
     SetEnvironmentVariableA("SS_KEYS_QOL", setting("keys_qol").empty() ? nullptr : setting("keys_qol").c_str());
@@ -115,6 +116,13 @@ static void qol_page(const ImVec4 &gold, const ImVec4 &dim)
     }
     ImGui::TextWrapped("%s", text("Shares the 75-slot town storage across all 8 character slots using a separate stash file.",
                                   "Comparte el almac\xC3\xA9n de 75 casillas de la ciudad entre los 8 espacios de personaje usando un archivo separado."));
+    bool quick_swap = setting("qol_quick_swap", "0") == "1";
+    if (ImGui::Checkbox(text("L / R: instant swap", "L / R: cambio r\xC3\xA1pido"), &quick_swap)) {
+        settings["qol_quick_swap"] = quick_swap ? "1" : "0";
+        save_settings();
+    }
+    ImGui::TextWrapped("%s", text("Switches the weapon or quick-item slot immediately on the first press of L or R, even when the quick bar is closed.",
+                                  "Cambia de arma u objeto r\xC3\xA1pido en la primera pulsaci\xC3\xB3n de L o R, incluso con la barra cerrada."));
     static const char *const shaders[] = { "Off", "Sharp Bilinear", "LCD Grid", "LCD RGB", "Scanlines", "CRT", "Scale2x" };
     int shader = atoi(setting("shader", "0").c_str());
     if (shader < 0 || shader > 6) shader = 0;

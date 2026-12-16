@@ -269,3 +269,21 @@ void ss_qol_stash_tabs_before_flash_save(uint16_t *flash_tabs)
         has_personal_tabs = 1;
     }
 }
+
+/* Instant L/R quick-bar swap on first press (even when the bar is closed), off unless
+ * SS_QOL_QUICK_SWAP=1 or enabled in Options. */
+static int quick_swap_enabled = -1;
+
+void ss_qol_set_quick_swap(int on)
+{
+    quick_swap_enabled = on ? 1 : 0;
+}
+
+int ss_qol_quick_swap(void)
+{
+    if (quick_swap_enabled < 0) {
+        const char *text = getenv("SS_QOL_QUICK_SWAP");
+        quick_swap_enabled = (text && text[0] == '1') ? 1 : 0;
+    }
+    return quick_swap_enabled;
+}
