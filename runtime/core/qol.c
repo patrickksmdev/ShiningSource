@@ -269,3 +269,21 @@ void ss_qol_stash_tabs_before_flash_save(uint16_t *flash_tabs)
         has_personal_tabs = 1;
     }
 }
+
+/* Forge assistant overlay (recipe category, tier, and success chance), off unless
+ * SS_QOL_FORGE=1 or enabled in Options. */
+static int forge_enabled = -1;
+
+void ss_qol_set_forge(int on)
+{
+    forge_enabled = on ? 1 : 0;
+}
+
+int ss_qol_forge(void)
+{
+    if (forge_enabled < 0) {
+        const char *text = getenv("SS_QOL_FORGE");
+        forge_enabled = (text && text[0] == '1') ? 1 : 0;
+    }
+    return forge_enabled;
+}
